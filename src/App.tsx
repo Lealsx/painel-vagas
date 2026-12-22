@@ -1,26 +1,32 @@
 // Componente principal: carrega os dados e junta as partes da tela.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { Lista } from './componentes/Lista'
 import { Pendentes } from './componentes/Pendentes'
-import { Resumo } from './componentes/Resumo'
-import { Tabela } from './componentes/Tabela'
-import { carregarDados, type Fonte } from './dados/fonte'
-import { contarPorEtapa, hojeISO, pendentes } from './logica/candidaturas'
+import { Rota } from './componentes/Rota'
+import { carregarDados } from './dados/fonte'
+import { contarPorEtapa, estaAtiva, hojeISO, pendentes } from './logica/candidaturas'
 import type { Etapa } from './tipos'
+
+// Os dados já chegam prontos (do candidaturas.md ou da demonstração).
+const dados = carregarDados()
+
+// "terça-feira, 22 de dezembro"
+const dataPorExtenso = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+}).format(new Date())
 
 export default function App() {
   // useState guarda valores que, quando mudam, fazem a tela se atualizar.
-  const [dados, setDados] = useState<Fonte | null>(null)
   const [filtro, setFiltro] = useState<Etapa | null>(null)
   const [busca, setBusca] = useState('')
 
-  // useEffect roda depois que a tela aparece: aqui, carrega os dados uma vez.
-  useEffect(() => {
-    carregarDados().then(setDados)
-  }, [])
-
   const hoje = hojeISO()
-  const todas = useMemo(() => dados?.candidaturas ?? [], [dados])
+  const todas = dados.candidaturas
+  const paraHoje = pendentes(todas, hoje)
+  const ativas = todas.filter(estaAtiva).length
 
   // useMemo evita refazer o filtro a cada renderização se nada mudou.
   const visiveis = useMemo(() => {
@@ -28,33 +34,48 @@ export default function App() {
     return todas
       .filter((c) => !filtro || c.etapa === filtro)
       .filter((c) => !termo || `${c.empresa} ${c.cargo}`.toLowerCase().includes(termo))
-      .sort((a, b) => b.dataEnvio.localeCompare(a.dataEnvio))
+      // Ativas primeiro; dentro de cada grupo, as mais recentes primeiro.
+      .sort(
+        (a, b) =>
+          Number(estaAtiva(b)) - Number(estaAtiva(a)) || b.dataEnvio.localeCompare(a.dataEnvio),
+      )
   }, [todas, filtro, busca])
 
-  if (!dados) return <p className="carregando">Carregando…</p>
-
   return (
-    <main>
-      <header>
-        <h1>Painel de Vagas</h1>
-        <p>Acompanhamento de candidaturas: etapas, prazos e o que cobrar.</p>
-      </header>
-
+    <>
       {dados.modoDemo && (
         <p className="aviso-demo" role="note">
-          <strong>Modo demonstração:</strong> empresas e dados fictícios. Os dados reais ficam só
-          no computador do dono do painel.
+          Você está vendo uma demonstração com empresas fictícias. As candidaturas reais ficam só no
+          computador do dono do painel.
         </p>
       )}
 
-      <Resumo contagem={contarPorEtapa(todas)} filtro={filtro} aoFiltrar={setFiltro} />
-      <Pendentes lista={pendentes(todas, hoje)} hoje={hoje} />
-      <Tabela lista={visiveis} busca={busca} aoBuscar={setBusca} />
+      <main>
+        <header className="topo">
+          <h1>Candidaturas</h1>
+          <p className="topo-data">{dataPorExtenso}</p>
+          <p className="topo-resumo">
+            {ativas} em andamento
+            {paraHoje.length > 0 && `, ${paraHoje.length} com prazo para hoje ou atrasado`}.
+          </p>
+        </header>
+
+        <Rota contagem={contarPorEtapa(todas)} filtro={filtro} aoFiltrar={setFiltro} />
+        <Pendentes lista={paraHoje} hoje={hoje} />
+        <Lista
+          lista={visiveis}
+          hoje={hoje}
+          busca={busca}
+          aoBuscar={setBusca}
+          filtroAtivo={filtro}
+          aoLimparFiltro={() => setFiltro(null)}
+        />
+      </main>
 
       <footer>
-        Feito por Luis Leal com React + TypeScript ·{' '}
-        <a href="https://github.com/Lealsx/painel-vagas">código no GitHub</a>
+        Feito por Luis Leal com React e TypeScript.{' '}
+        <a href="https://github.com/Lealsx/painel-vagas">Ver o código no GitHub</a>
       </footer>
-    </main>
+    </>
   )
 }

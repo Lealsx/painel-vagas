@@ -2,10 +2,10 @@
 // Por serem funções "puras" (mesma entrada = mesma saída, sem mexer na tela),
 // dá para testar cada uma sozinha no arquivo candidaturas.test.ts.
 
-import { ETAPAS, type Candidatura, type Etapa } from '../tipos'
+import { ETAPAS, FORA_DA_ROTA, type Candidatura, type Etapa } from '../tipos'
 
 // Etapas em que o processo acabou: não há mais nada para cobrar.
-const ETAPAS_FINAIS: Etapa[] = ['Contratado', 'Reprovado', 'Vaga encerrada']
+const ETAPAS_FINAIS: Etapa[] = ['Aceita', ...FORA_DA_ROTA]
 
 export function estaAtiva(c: Candidatura): boolean {
   return !ETAPAS_FINAIS.includes(c.etapa)
@@ -45,4 +45,13 @@ export function hojeISO(agora: Date = new Date()): string {
   const mes = String(agora.getMonth() + 1).padStart(2, '0')
   const dia = String(agora.getDate()).padStart(2, '0')
   return `${ano}-${mes}-${dia}`
+}
+
+// Texto curto para uma data em relação a hoje: "hoje", "ontem", "há 5 dias", "amanhã", "em 3 dias".
+export function tempoRelativo(data: string, hoje: string): string {
+  const d = diasDeAtraso(data, hoje)
+  if (d === 0) return 'hoje'
+  if (d === 1) return 'ontem'
+  if (d === -1) return 'amanhã'
+  return d > 0 ? `há ${d} dias` : `em ${-d} dias`
 }

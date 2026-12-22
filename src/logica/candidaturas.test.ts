@@ -8,6 +8,7 @@ import {
   diasDeAtraso,
   estaAtiva,
   hojeISO,
+  tempoRelativo,
   pendentes,
   precisaAtencao,
 } from './candidaturas'
@@ -19,8 +20,6 @@ function cand(extra: Partial<Candidatura>): Candidatura {
     id: 1,
     empresa: 'Teste',
     cargo: 'Dev Júnior',
-    local: 'Santos/SP',
-    modalidade: 'Remoto',
     fonte: 'LinkedIn',
     dataEnvio: '2026-12-01',
     etapa: 'Enviada',
@@ -30,11 +29,12 @@ function cand(extra: Partial<Candidatura>): Candidatura {
 
 describe('estaAtiva', () => {
   it('considera ativa uma candidatura em andamento', () => {
-    expect(estaAtiva(cand({ etapa: 'Entrevista' }))).toBe(true)
+    expect(estaAtiva(cand({ etapa: 'Entrevista RH' }))).toBe(true)
   })
-  it('considera encerrada quando reprovado, contratado ou vaga encerrada', () => {
+  it('considera encerrada quando aceita, reprovado, sem resposta ou vaga encerrada', () => {
     expect(estaAtiva(cand({ etapa: 'Reprovado' }))).toBe(false)
-    expect(estaAtiva(cand({ etapa: 'Contratado' }))).toBe(false)
+    expect(estaAtiva(cand({ etapa: 'Aceita' }))).toBe(false)
+    expect(estaAtiva(cand({ etapa: 'Sem resposta' }))).toBe(false)
     expect(estaAtiva(cand({ etapa: 'Vaga encerrada' }))).toBe(false)
   })
 })
@@ -72,10 +72,10 @@ describe('contarPorEtapa', () => {
     const contagem = contarPorEtapa([
       cand({ etapa: 'Enviada' }),
       cand({ etapa: 'Enviada' }),
-      cand({ etapa: 'Entrevista' }),
+      cand({ etapa: 'Entrevista RH' }),
     ])
     expect(contagem.Enviada).toBe(2)
-    expect(contagem.Entrevista).toBe(1)
+    expect(contagem['Entrevista RH']).toBe(1)
     expect(contagem.Proposta).toBe(0)
   })
 })
@@ -94,5 +94,16 @@ describe('slug', () => {
   it('tira acentos e troca espaços por hífen', () => {
     expect(slug('Teste técnico')).toBe('teste-tecnico')
     expect(slug('Em análise')).toBe('em-analise')
+  })
+})
+
+describe('tempoRelativo', () => {
+  it('escreve a distância até hoje em palavras', () => {
+    const hoje = '2026-12-22'
+    expect(tempoRelativo('2026-12-22', hoje)).toBe('hoje')
+    expect(tempoRelativo('2026-12-21', hoje)).toBe('ontem')
+    expect(tempoRelativo('2026-12-23', hoje)).toBe('amanhã')
+    expect(tempoRelativo('2026-12-01', hoje)).toBe('há 21 dias')
+    expect(tempoRelativo('2026-12-25', hoje)).toBe('em 3 dias')
   })
 })

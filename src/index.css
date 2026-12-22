@@ -1,37 +1,40 @@
-/* Estilos do painel. As cores ficam em variáveis (--nome) para trocar o tema num lugar só. */
+/*
+  Painel de Vagas: visual inspirado no porto de Santos.
+  A candidatura percorre uma rota; as cores vêm da água do canal e do amarelo dos guindastes.
+  Todas as cores ficam em variáveis (--nome) para trocar o tema num lugar só.
+*/
 
 :root {
-  --fundo: #f6f7f9;
-  --superficie: #ffffff;
-  --texto: #1d2330;
-  --texto-suave: #5c6578;
-  --borda: #e2e5eb;
-  --destaque: #2563eb;
+  --canal: #0e3b43; /* texto principal e a linha da rota */
+  --canal-suave: #4b6a70; /* texto secundário */
+  --nevoa: #edf1f0; /* fundo */
+  --casco: #c4cfcd; /* linhas e bordas */
+  --guindaste: #f2b705; /* único destaque: o que pede atenção agora */
+  --boia: #c2412d; /* atraso e reprovação */
+  --alga: #2f7d4f; /* aceita */
+  --superficie: #f7f9f8;
 
-  --enviada: #2563eb;
-  --analise: #7c3aed;
-  --entrevista: #0891b2;
-  --teste: #d97706;
-  --proposta: #16a34a;
-  --contratado: #15803d;
-  --reprovado: #dc2626;
-  --encerrada: #6b7280;
+  --titulo: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', sans-serif;
+  --texto: 'Atkinson Hyperlegible', system-ui, sans-serif;
 
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: var(--texto);
-  background: var(--fundo);
+  font-family: var(--texto);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--canal);
+  background: var(--nevoa);
+  font-variant-numeric: tabular-nums;
   color-scheme: light dark;
 }
 
-/* Tema escuro automático, seguindo a preferência do sistema. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #10131a;
-    --superficie: #181c25;
-    --texto: #e6e9ef;
-    --texto-suave: #9aa3b5;
-    --borda: #2a3040;
-    --destaque: #60a5fa;
+    --canal: #dfe9e7;
+    --canal-suave: #95aeb0;
+    --nevoa: #102a2f;
+    --casco: #2d4a50;
+    --superficie: #15343a;
+    --boia: #f07a62;
+    --alga: #6cc48f;
   }
 }
 
@@ -43,193 +46,439 @@ body {
   margin: 0;
 }
 
-main {
-  max-width: 1100px;
+main,
+footer {
+  max-width: 68rem;
   margin: 0 auto;
-  padding: 2rem 1rem 3rem;
-  display: grid;
-  gap: 1.25rem;
+  padding: 0 1.25rem;
 }
 
-h1 {
+h1,
+h2 {
+  font-family: var(--titulo);
   margin: 0;
-  font-size: 1.8rem;
 }
 
 h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.1rem;
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
-header p,
-footer,
-.vazio {
-  color: var(--texto-suave);
-}
-
-header p {
-  margin: 0.25rem 0 0;
-}
-
-.aviso-demo {
-  margin: 0;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--teste);
-  background: var(--superficie);
-  border-radius: 6px;
-}
-
-/* Cartões por etapa */
-.resumo {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 0.75rem;
-}
-
-.cartao {
-  --cor: var(--destaque);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.2rem;
-  padding: 0.8rem;
-  border: 1px solid var(--borda);
-  border-top: 4px solid var(--cor);
-  border-radius: 8px;
-  background: var(--superficie);
+a {
   color: inherit;
+  text-decoration-color: var(--guindaste);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+button {
   font: inherit;
+  color: inherit;
   cursor: pointer;
-  text-align: left;
 }
 
-.cartao[aria-pressed='true'] {
-  outline: 2px solid var(--cor);
-}
-
-.cartao:focus-visible,
-input:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--destaque);
+:focus-visible {
+  outline: 3px solid var(--guindaste);
   outline-offset: 2px;
 }
 
-.cartao-numero {
-  font-size: 1.6rem;
+.vazio {
+  color: var(--canal-suave);
+  margin: 0.5rem 0 0;
+}
+
+/* Aviso do modo demonstração: uma faixa fina no topo. */
+.aviso-demo {
+  margin: 0;
+  padding: 0.55rem 1.25rem;
+  background: var(--canal);
+  color: var(--nevoa);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Topo: título grande, data por extenso e uma frase de resumo. */
+.topo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.25rem 2rem;
+  padding: 3.5rem 0 2.5rem;
+}
+
+.topo h1 {
+  font-size: clamp(2.75rem, 7vw, 4.75rem);
+  font-weight: 750;
+  font-variation-settings: 'wdth' 85;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.topo-data {
+  margin: 0;
+  color: var(--canal-suave);
+  text-align: right;
+}
+
+.topo-data::first-letter {
+  text-transform: uppercase;
+}
+
+.topo-resumo {
+  grid-column: 1 / -1;
+  margin: 0.75rem 0 0;
+  font-size: 1.2rem;
+}
+
+/* A rota: o elemento principal da página. */
+.rota-trilho {
+  overflow-x: auto; /* no celular, a rota rola para o lado */
+  padding-bottom: 0.5rem;
+  scrollbar-width: thin;
+}
+
+.rota-linha {
+  --altura-numero: 2.6rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(4.5rem, 1fr));
+  min-width: 40rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A linha que liga as paradas, desenhada uma vez quando a página abre. */
+.rota-linha::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--altura-numero) + 0.5rem + 7px);
+  left: calc(100% / 16);
+  right: calc(100% / 16);
+  height: 3px;
+  background: var(--canal);
+  transform-origin: left;
+  animation: desenhar-rota 900ms cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+@keyframes desenhar-rota {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.parada button {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0 0 0.25rem;
+  border: 0;
+  background: none;
+}
+
+.parada-numero {
+  height: var(--altura-numero);
+  font-family: var(--titulo);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: var(--altura-numero);
+  color: var(--casco);
+}
+
+.parada.ocupada .parada-numero {
+  color: var(--canal);
+}
+
+.parada-ponto {
+  position: relative; /* fica por cima da linha */
+  width: 17px;
+  height: 17px;
+  border: 3px solid var(--canal);
+  border-radius: 50%;
+  background: var(--nevoa);
+}
+
+.parada.ocupada .parada-ponto {
+  background: var(--canal);
+}
+
+.parada-nome {
+  font-size: 0.95rem;
+  color: var(--canal-suave);
+}
+
+.parada button[aria-pressed='true'] .parada-ponto {
+  background: var(--guindaste);
+  box-shadow: 0 0 0 4px var(--nevoa), 0 0 0 6px var(--guindaste);
+}
+
+.parada button[aria-pressed='true'] .parada-nome {
+  color: var(--canal);
   font-weight: 700;
 }
 
-.cartao-rotulo {
-  font-size: 0.85rem;
-  color: var(--texto-suave);
+.parada button:hover .parada-nome {
+  color: var(--canal);
 }
 
-/* Cor de cada etapa (usada nos cartões e nas etiquetas da tabela) */
-.etapa-enviada { --cor: var(--enviada); }
-.etapa-em-analise { --cor: var(--analise); }
-.etapa-entrevista { --cor: var(--entrevista); }
-.etapa-teste-tecnico { --cor: var(--teste); }
-.etapa-proposta { --cor: var(--proposta); }
-.etapa-contratado { --cor: var(--contratado); }
-.etapa-reprovado { --cor: var(--reprovado); }
-.etapa-vaga-encerrada { --cor: var(--encerrada); }
-
-/* Seções em "caixa" */
-.pendentes,
-.tabela {
-  padding: 1rem;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  background: var(--superficie);
-}
-
-.pendentes ul {
-  margin: 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.4rem;
-}
-
-.atraso,
-.hoje {
-  margin-left: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.atraso {
-  color: var(--reprovado);
-}
-
-.hoje {
-  color: var(--teste);
-}
-
-/* Tabela */
-.tabela-topo {
+/* Etapas fora da rota: discretas, numa linha de texto. */
+.fora-da-rota {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  margin: 1.5rem 0 0;
+  color: var(--canal-suave);
+  font-size: 0.95rem;
 }
 
-.tabela-topo h2 {
-  margin: 0;
+.fora-da-rota button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--canal-suave);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+
+.fora-da-rota button:hover,
+.fora-da-rota button[aria-pressed='true'] {
+  color: var(--canal);
+  text-decoration-color: var(--guindaste);
+  text-decoration-thickness: 2px;
+}
+
+/* Seções abaixo da rota, separadas por uma linha. */
+.pendentes,
+.lista {
+  margin-top: 2.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--casco);
+}
+
+/* Para hoje */
+.pendentes ul {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.pendentes li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.prazo {
+  justify-self: start;
+  padding: 0.05rem 0.45rem;
+  background: var(--guindaste);
+  color: #0e3b43;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.prazo.atrasado {
+  background: none;
+  padding-left: 0;
+  color: var(--boia);
+}
+
+/* Lista de candidaturas */
+.lista-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.lista-topo h2 {
+  margin-right: auto;
+}
+
+.limpar {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--guindaste);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 input[type='search'] {
-  min-width: 240px;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid var(--borda);
-  border-radius: 6px;
-  background: var(--fundo);
+  width: min(100%, 17rem);
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--casco);
+  border-radius: 3px;
+  background: var(--superficie);
   color: inherit;
   font: inherit;
 }
 
-.rolagem {
-  overflow-x: auto; /* no celular, a tabela rola para o lado em vez de quebrar a página */
+.lista ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-table {
+.item {
+  border-bottom: 1px solid var(--casco);
+}
+
+.item-resumo {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: baseline;
+  gap: 1rem;
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
-th,
-td {
-  padding: 0.55rem 0.6rem;
-  border-bottom: 1px solid var(--borda);
+  padding: 0.85rem 0;
+  border: 0;
+  background: none;
   text-align: left;
-  white-space: nowrap;
 }
 
-th {
-  color: var(--texto-suave);
-  font-weight: 600;
+.item-resumo:hover .item-quem strong {
+  text-decoration: underline;
+  text-decoration-color: var(--guindaste);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
-td.nota {
+.item-quem {
+  display: grid;
+}
+
+.item-quem strong {
+  font-size: 1.05rem;
+}
+
+.item-quem span,
+.item-quando,
+.item-proximo {
+  color: var(--canal-suave);
+  font-size: 0.95rem;
+}
+
+/* Etapa: um quadradinho de cor + o nome. Na rota = cor do canal; fora = cinza. */
+.item-etapa {
+  --marca: var(--canal);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 0.95rem;
+}
+
+.item-etapa::before {
+  content: '';
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--marca);
+}
+
+.etapa-aceita { --marca: var(--alga); }
+.etapa-reprovado { --marca: var(--boia); }
+.etapa-sem-resposta,
+.etapa-recusada-por-mim,
+.etapa-vaga-encerrada { --marca: var(--casco); }
+.etapa-para-enviar { --marca: var(--guindaste); }
+
+.item.encerrado .item-quem strong,
+.item.encerrado .item-etapa {
+  color: var(--canal-suave);
+}
+
+/* Detalhes: aparecem ao clicar na linha. */
+.item-detalhes {
+  padding: 0 0 1.25rem;
+  max-width: 48rem;
+}
+
+.item-detalhes:not([hidden]) {
+  animation: abrir 180ms ease-out;
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.item-detalhes dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+
+.item-detalhes dt {
+  color: var(--canal-suave);
+  font-size: 0.85rem;
+}
+
+.item-detalhes dd {
+  margin: 0;
+}
+
+.item-notas {
+  margin: 1rem 0 0;
+  max-width: 65ch;
+}
+
+.item-detalhes a {
+  display: inline-block;
+  margin-top: 0.75rem;
   font-weight: 700;
 }
 
-.etiqueta {
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  border: 1px solid var(--cor);
-  color: var(--cor);
-  font-size: 0.8rem;
-  font-weight: 600;
+footer {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+  color: var(--canal-suave);
+  font-size: 0.9rem;
 }
 
-footer a {
-  color: var(--destaque);
+/* Celular: a linha da lista vira um bloco empilhado. */
+@media (max-width: 720px) {
+  .topo {
+    grid-template-columns: 1fr;
+    padding-top: 2.25rem;
+  }
+
+  .topo-data {
+    text-align: left;
+    grid-row: 1;
+  }
+
+  .item-resumo {
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+  }
+
+  .item-quando,
+  .item-proximo {
+    grid-column: 1 / -1;
+  }
+
+  .pendentes li {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
 }
 
-.carregando {
-  padding: 2rem;
-  text-align: center;
+/* Quem pede menos movimento no sistema não vê animações. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+  }
 }
