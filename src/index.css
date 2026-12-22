@@ -1,0 +1,235 @@
+/* Estilos do painel. As cores ficam em variáveis (--nome) para trocar o tema num lugar só. */
+
+:root {
+  --fundo: #f6f7f9;
+  --superficie: #ffffff;
+  --texto: #1d2330;
+  --texto-suave: #5c6578;
+  --borda: #e2e5eb;
+  --destaque: #2563eb;
+
+  --enviada: #2563eb;
+  --analise: #7c3aed;
+  --entrevista: #0891b2;
+  --teste: #d97706;
+  --proposta: #16a34a;
+  --contratado: #15803d;
+  --reprovado: #dc2626;
+  --encerrada: #6b7280;
+
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+  color-scheme: light dark;
+}
+
+/* Tema escuro automático, seguindo a preferência do sistema. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #10131a;
+    --superficie: #181c25;
+    --texto: #e6e9ef;
+    --texto-suave: #9aa3b5;
+    --borda: #2a3040;
+    --destaque: #60a5fa;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+header p,
+footer,
+.vazio {
+  color: var(--texto-suave);
+}
+
+header p {
+  margin: 0.25rem 0 0;
+}
+
+.aviso-demo {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--teste);
+  background: var(--superficie);
+  border-radius: 6px;
+}
+
+/* Cartões por etapa */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.75rem;
+}
+
+.cartao {
+  --cor: var(--destaque);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.8rem;
+  border: 1px solid var(--borda);
+  border-top: 4px solid var(--cor);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cartao[aria-pressed='true'] {
+  outline: 2px solid var(--cor);
+}
+
+.cartao:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.cartao-numero {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.cartao-rotulo {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+/* Cor de cada etapa (usada nos cartões e nas etiquetas da tabela) */
+.etapa-enviada { --cor: var(--enviada); }
+.etapa-em-analise { --cor: var(--analise); }
+.etapa-entrevista { --cor: var(--entrevista); }
+.etapa-teste-tecnico { --cor: var(--teste); }
+.etapa-proposta { --cor: var(--proposta); }
+.etapa-contratado { --cor: var(--contratado); }
+.etapa-reprovado { --cor: var(--reprovado); }
+.etapa-vaga-encerrada { --cor: var(--encerrada); }
+
+/* Seções em "caixa" */
+.pendentes,
+.tabela {
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+}
+
+.pendentes ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.atraso,
+.hoje {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.atraso {
+  color: var(--reprovado);
+}
+
+.hoje {
+  color: var(--teste);
+}
+
+/* Tabela */
+.tabela-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.tabela-topo h2 {
+  margin: 0;
+}
+
+input[type='search'] {
+  min-width: 240px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--fundo);
+  color: inherit;
+  font: inherit;
+}
+
+.rolagem {
+  overflow-x: auto; /* no celular, a tabela rola para o lado em vez de quebrar a página */
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+td.nota {
+  font-weight: 700;
+}
+
+.etiqueta {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--cor);
+  color: var(--cor);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+footer a {
+  color: var(--destaque);
+}
+
+.carregando {
+  padding: 2rem;
+  text-align: center;
+}
