@@ -58,6 +58,21 @@ describe('importarCandidaturas', () => {
   })
 })
 
+describe('modalidade', () => {
+  const comNotas = (notas: string) =>
+    importarCandidaturas(`| # | Empresa | Etapa | Notas |\n|---|---|---|---|\n| 1 | X | Enviada | ${notas} |`)[0]
+      .modalidade
+  it('presencial e home office na mesma nota contam como híbrido', () => {
+    expect(comNotas('presencial: sim; home office: sim')).toBe('Híbrido')
+  })
+  it('reconhece cada modalidade sozinha', () => {
+    expect(comNotas('100% remoto, CLT')).toBe('Remoto')
+    expect(comNotas('100% presencial em Santos')).toBe('Presencial')
+    expect(comNotas('híbrido 3x/semana')).toBe('Híbrido')
+    expect(comNotas('sem informação')).toBeUndefined()
+  })
+})
+
 describe('linkSeguro e normalizarEtapa', () => {
   it('aceita só http e https', () => {
     expect(linkSeguro('https://a.com')).toBe('https://a.com/')

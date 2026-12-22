@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
-import { importarCandidaturas } from './src/logica/importar'
+import { importarCandidaturas } from './src/logica/importar.ts'
 
 // Arquivo mantido pelo plugin vagas-br. Dá para trocar com a variável VAGAS_CANDIDATURAS.
 const ARQUIVO = process.env.VAGAS_CANDIDATURAS ?? join(homedir(), 'vagas', 'candidaturas.md')

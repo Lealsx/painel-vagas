@@ -1,8 +1,7 @@
 // Lista de candidaturas. Cada linha abre (clique) para mostrar notas, contato, CV e link.
 
 import { useState } from 'react'
-import { tempoRelativo } from '../logica/candidaturas'
-import { slug } from '../logica/texto'
+import { slug, textoEnvio, textoProximo, tituloLista } from '../logica/texto'
 import { FORA_DA_ROTA, type Candidatura } from '../tipos'
 
 type Props = {
@@ -24,7 +23,7 @@ export function Lista({ lista, hoje, busca, aoBuscar, filtroAtivo, aoLimparFiltr
     <section className="lista" aria-labelledby="titulo-lista">
       <div className="lista-topo">
         <h2 id="titulo-lista">
-          {filtroAtivo ? `${filtroAtivo} (${lista.length})` : `Todas as candidaturas (${lista.length})`}
+          {tituloLista(filtroAtivo, busca, lista.length)}
         </h2>
         {filtroAtivo && (
           <button type="button" className="limpar" onClick={aoLimparFiltro}>
@@ -61,14 +60,8 @@ export function Lista({ lista, hoje, busca, aoBuscar, filtroAtivo, aoLimparFiltr
                     <span>{c.cargo}</span>
                   </span>
                   <span className={`item-etapa etapa-${slug(c.etapa)}`}>{c.etapa}</span>
-                  <span className="item-quando">
-                    {c.dataEnvio ? `enviada ${tempoRelativo(c.dataEnvio, hoje)}` : 'sem data'}
-                  </span>
-                  <span className="item-proximo">
-                    {c.proximoPasso && c.dataProximoPasso
-                      ? `${c.proximoPasso}, ${tempoRelativo(c.dataProximoPasso, hoje)}`
-                      : (c.proximoPasso ?? '')}
-                  </span>
+                  <span className="item-quando">{textoEnvio(c, hoje)}</span>
+                  <span className="item-proximo">{textoProximo(c, hoje)}</span>
                 </button>
 
                 <div id={idDetalhes} className="item-detalhes" hidden={!estaAberta}>

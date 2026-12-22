@@ -12,7 +12,7 @@ import {
   pendentes,
   precisaAtencao,
 } from './candidaturas'
-import { slug } from './texto'
+import { slug, textoEnvio, textoProximo, tituloLista } from './texto'
 
 // Cria uma candidatura de teste, trocando só os campos que interessam.
 function cand(extra: Partial<Candidatura>): Candidatura {
@@ -105,5 +105,30 @@ describe('tempoRelativo', () => {
     expect(tempoRelativo('2026-12-23', hoje)).toBe('amanhã')
     expect(tempoRelativo('2026-12-01', hoje)).toBe('há 21 dias')
     expect(tempoRelativo('2026-12-25', hoje)).toBe('em 3 dias')
+  })
+})
+
+describe('textos da lista', () => {
+  const hoje = '2026-12-22'
+  it('só diz "enviada" quando a candidatura foi enviada', () => {
+    expect(textoEnvio(cand({ dataEnvio: '2026-12-19' }), hoje)).toBe('enviada há 3 dias')
+    expect(textoEnvio(cand({ etapa: 'Vaga encerrada', dataEnvio: '2026-12-19' }), hoje)).toBe(
+      'registrada há 3 dias',
+    )
+    expect(textoEnvio(cand({ etapa: 'Para enviar', dataEnvio: '2026-12-22' }), hoje)).toBe('salva hoje')
+    expect(textoEnvio(cand({ dataEnvio: '' }), hoje)).toBe('sem data')
+  })
+  it('mostra o prazo do próximo passo e diz quando venceu', () => {
+    const passo = (data: string) => cand({ proximoPasso: 'Cobrar', dataProximoPasso: data })
+    expect(textoProximo(passo('2026-12-25'), hoje)).toBe('Cobrar (em 3 dias)')
+    expect(textoProximo(passo('2026-12-22'), hoje)).toBe('Cobrar (hoje)')
+    expect(textoProximo(passo('2026-12-02'), hoje)).toBe('Cobrar (venceu há 20 dias)')
+    expect(textoProximo(cand({}), hoje)).toBe('')
+  })
+  it('o título diz se há filtro ou busca', () => {
+    expect(tituloLista(null, '', 17)).toBe('Todas as candidaturas (17)')
+    expect(tituloLista(null, 'mamba', 2)).toBe('Resultados para “mamba” (2)')
+    expect(tituloLista('Enviada', '', 10)).toBe('Enviada (10)')
+    expect(tituloLista('Enviada', 'mamba', 2)).toBe('Enviada para “mamba” (2)')
   })
 })

@@ -2,7 +2,7 @@
 // Função pura: recebe o texto do arquivo e devolve os dados. Não lê disco nem rede,
 // por isso dá para testar com qualquer texto (ver importar.test.ts).
 
-import { ETAPAS, type Candidatura, type Etapa, type Modalidade } from '../tipos'
+import { ETAPAS, type Candidatura, type Etapa, type Modalidade } from '../tipos.ts'
 
 // Nome da coluna no arquivo -> campo no painel.
 const COLUNAS: Record<string, keyof Candidatura | 'numero'> = {
@@ -62,9 +62,13 @@ function notaDasNotas(notas?: string): number | undefined {
 
 function modalidadeDasNotas(notas?: string): Modalidade | undefined {
   if (!notas) return undefined
-  if (/h[íi]brido/i.test(notas)) return 'Híbrido'
-  if (/\bremoto\b/i.test(notas)) return 'Remoto'
-  if (/presencial/i.test(notas)) return 'Presencial'
+  const hibrido = /h[íi]brido/i.test(notas)
+  const remoto = /\bremoto\b|home office/i.test(notas)
+  const presencial = /presencial/i.test(notas)
+  // Presencial e remoto citados juntos (ex.: "presencial: sim; home office: sim") = híbrido.
+  if (hibrido || (remoto && presencial)) return 'Híbrido'
+  if (remoto) return 'Remoto'
+  if (presencial) return 'Presencial'
   return undefined
 }
 
