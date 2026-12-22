@@ -10,12 +10,19 @@ que busca vagas, adapta o currículo e registra as candidaturas.
 
 ## Funcionalidades
 
-- **Resumo por etapa**: cartões com a quantidade em cada etapa (Enviada, Entrevista, Proposta...).
-  Clicar num cartão filtra a tabela.
-- **O que fazer agora**: candidaturas ativas com o próximo passo vencido, da mais atrasada
-  para a mais recente, com os dias de atraso.
-- **Tabela com busca** por empresa ou cargo.
+- **A rota**: as etapas do processo (Enviada, Triagem, RH, Técnica, Final, Proposta, Aceita)
+  como paradas numa linha, com quantas candidaturas estão em cada uma. Clicar numa parada
+  filtra a lista. Processos encerrados aparecem à parte, em "Saíram da rota".
+- **Para hoje**: candidaturas com o próximo passo vencendo hoje ou atrasado.
+- **Lista com busca**: cada linha abre para mostrar notas, contato, currículo enviado e o
+  link da vaga.
+- **Atualização automática**: no computador do dono, o painel lê o `candidaturas.md` do
+  vagas-br e recarrega sozinho quando o arquivo muda.
 - Tema claro/escuro automático e layout que funciona no celular.
+
+O visual parte do porto de Santos: a candidatura percorre uma rota, com as cores da água do
+canal e o amarelo dos guindastes marcando o que pede atenção. Fontes: Bricolage Grotesque
+(títulos) e Atkinson Hyperlegible (texto), hospedadas no próprio site.
 
 ## Tecnologias
 
@@ -29,19 +36,21 @@ que busca vagas, adapta o currículo e registra as candidaturas.
 
 ```
 src/
-├── tipos.ts                  # formato de uma candidatura e lista de etapas
+├── tipos.ts                  # formato de uma candidatura e etapas (iguais às do vagas-br)
 ├── dados/
 │   ├── demo.ts               # dados fictícios do modo demonstração
-│   └── fonte.ts              # decide de onde vêm os dados (demo ou arquivo local)
+│   └── fonte.ts              # decide de onde vêm os dados (demo ou candidaturas.md)
 ├── logica/
 │   ├── candidaturas.ts       # regras: o que está pendente, contagem por etapa, datas
+│   ├── importar.ts           # lê a tabela do candidaturas.md
 │   ├── texto.ts              # utilitários de texto
-│   └── candidaturas.test.ts  # testes das regras
+│   └── *.test.ts             # testes das regras e do leitor
 ├── componentes/
-│   ├── Resumo.tsx            # cartões por etapa
-│   ├── Pendentes.tsx         # "o que fazer agora"
-│   └── Tabela.tsx            # tabela com busca
+│   ├── Rota.tsx              # a linha de etapas
+│   ├── Pendentes.tsx         # "para hoje"
+│   └── Lista.tsx             # lista com busca e detalhes
 └── App.tsx                   # junta tudo e guarda o estado da tela
+vite.config.ts                # plugin que entrega o candidaturas.md só no npm run dev
 ```
 
 As regras ficam em `logica/`, separadas da interface. Assim elas podem ser testadas
@@ -58,19 +67,27 @@ npm run build    # gera o site final em dist/
 
 ### Usando com dados reais (só no seu computador)
 
-Crie o arquivo `src/dados/minhas-candidaturas.local.json` com uma lista no formato de
-`src/tipos.ts` e rode `npm run dev`. O painel passa a mostrar esses dados.
+Com o [vagas-br](https://github.com/Lealsx/vagas-br-plugin) instalado, as candidaturas ficam em
+`~/vagas/candidaturas.md`. Basta rodar `npm run dev`: o painel lê esse arquivo e recarrega
+sozinho sempre que ele muda. Para usar outro arquivo:
+
+```bash
+VAGAS_CANDIDATURAS=/caminho/para/candidaturas.md npm run dev
+```
+
+Se o arquivo não existir, o painel mostra a demonstração.
 
 ## Segurança
 
 O projeto foi pensado para que **não exista nada sensível para vazar**:
 
 - **Dados reais nunca saem do computador.** O site público usa apenas dados fictícios.
-  O arquivo de dados reais (`*.local.json`) está no `.gitignore`, então não vai para o
-  GitHub nem para a Vercel. Além disso, o código que lê esse arquivo só existe em modo de
-  desenvolvimento (`import.meta.env.DEV`) e é removido do build de produção. Isso foi
-  verificado gerando um build com um arquivo local de teste e conferindo que o conteúdo
-  dele não aparece em `dist/`.
+  O `candidaturas.md` fica fora do repositório (em `~/vagas/`) e é lido por um plugin do
+  Vite que só abre o arquivo no `npm run dev`. No build de produção, o plugin devolve
+  `null` sem tocar no arquivo, e `fonte.ts` ainda confere `import.meta.env.DEV` como
+  segunda trava. Verificado gerando o build e procurando nomes de empresas reais em `dist/`.
+- **Links do arquivo são filtrados**: só entram links `http(s)`. Um link `javascript:` no
+  arquivo poderia executar código ao ser clicado. Links abrem com `rel="noopener noreferrer"`.
 - **Sem segredos no repositório.** `.env` e variações estão no `.gitignore`.
 - **Cabeçalhos de segurança** (`vercel.json`): Content-Security-Policy restrita (só
   scripts e estilos do próprio site, sem scripts inline), proteção contra clickjacking
@@ -84,7 +101,6 @@ O projeto foi pensado para que **não exista nada sensível para vazar**:
 ## Próximos passos
 
 - [ ] Quadro Kanban (arrastar candidaturas entre etapas)
-- [ ] Importar o `candidaturas.md` do vagas-br
 - [ ] Gráfico de candidaturas por semana
 - [ ] Testes de componentes com Testing Library
 
