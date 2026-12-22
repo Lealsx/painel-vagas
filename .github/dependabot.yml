@@ -1,0 +1,12 @@
+# Dependabot: confere toda semana se alguma biblioteca tem versão nova ou falha de segurança
+# e abre um pull request com a atualização.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

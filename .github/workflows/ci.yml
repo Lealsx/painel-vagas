@@ -1,0 +1,25 @@
+# Integração contínua: a cada push ou pull request, o GitHub instala o projeto
+# e roda testes, lint e build. Se algo quebrar, aparece um X vermelho no commit.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read # o workflow só lê o código, não pode alterar nada
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
